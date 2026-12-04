@@ -32,6 +32,11 @@ beforeEach(() => {
 });
 
 describe("GET /api/google/connect", () => {
+  it("defaults to identity and send-only, without inbox, calendar, Drive or contacts access", async () => {
+    const response = await connect(request("/api/google/connect"), undefined);
+    const scopes = new URL(response.headers.get("location")!).searchParams.get("scope")!.split(" ");
+    expect(scopes).toEqual(["openid", "email", "https://www.googleapis.com/auth/gmail.send"]);
+  });
   it("sends the browser to Google's consent page for the features asked", async () => {
     const response = await connect(request("/api/google/connect?scopes=send,calendar,bogus"), undefined);
     const url = new URL(response.headers.get("location")!);

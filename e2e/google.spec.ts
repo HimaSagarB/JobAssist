@@ -48,9 +48,7 @@ test("connects Google, sends an application through Gmail, and answers the reply
   await expectAccessible(page);
   await page.getByRole("link", { name: "Connect Google account" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Connected as" })).toContainText("jane.doe@gmail.example");
-  expect((await fakeGoogle()).granted.split(" ")).toEqual(
-    expect.arrayContaining(["https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/calendar.events"]),
-  );
+  expect((await fakeGoogle()).granted.split(" ")).toEqual(["openid", "email", "https://www.googleapis.com/auth/gmail.send"]);
   await expectAccessible(page);
 
   // Sending: the email, from the account's address, with both PDFs, after a confirmation.
@@ -71,6 +69,17 @@ test("connects Google, sends an application through Gmail, and answers the reply
   expect(application.text).toMatch(/^Dear John,/);
   expect(application.attachments).toEqual([expect.stringMatching(/Resume\.pdf$/), expect.stringMatching(/Cover letter\.pdf$/)]);
   expect(await status()).toBe("SENT");
+
+  // Sending above needed no inbox or Calendar permission. Add those features
+  // only now, explicitly, for the remainder of this reply/interview scenario.
+  await page.goto("/settings?section=google");
+  await page.locator('a[href="/api/google/connect?scopes=read"]').click();
+  await expect(page.getByRole("status").filter({ hasText: "Connected as" })).toContainText("jane.doe@gmail.example");
+  await page.locator('a[href="/api/google/connect?scopes=calendar"]').click();
+  await expect(page.getByRole("status").filter({ hasText: "Connected as" })).toContainText("jane.doe@gmail.example");
+  expect((await fakeGoogle()).granted.split(" ")).toEqual(
+    expect.arrayContaining(["https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/calendar.events"]),
+  );
 
   // The reply: Check now fetches it, links it by its thread, and the AI reads it.
   await page.goto("/inbox");

@@ -112,6 +112,8 @@ Skill evidence and learning updates, multiple saved job searches, stronger match
 
 ## Data and credentials
 
+Google connections default to basic identity (`openid`, `email`) and Gmail send-only (`gmail.send`). Inbox reading and Calendar require separate, explicit opt-ins in Settings → Google; Drive and Contacts are never requested. Configure your own Google OAuth web client with the redirect URI shown there, and enter its secret in the local settings form. Existing broader grants are not narrowed by reconnecting: disconnect to revoke the old grant, then reconnect send-only. An OAuth connection alone does not implement or verify weekly digest delivery.
+
 `.env`, `data/`, dependencies, generated outputs and browser authentication state are excluded from Git. API keys are encrypted on the server. Hosted AI providers receive the data needed for tasks you run. Saved AI connections are excluded from exports and retained locally during imports; removing a saved copy does not clear active settings.
 
 Read [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md). Keep your local database and encryption secret backed up privately.

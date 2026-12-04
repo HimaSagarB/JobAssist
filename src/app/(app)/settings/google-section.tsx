@@ -112,8 +112,7 @@ export function GoogleSection({
   return (
     <>
       <SettingsSectionIntro title="Google">
-        Send applications from your Gmail, see employers&apos; replies next to each application, and offer interview times from your
-        calendar. JobAssist always asks before it sends anything.
+        Connect Gmail with send-only access. Inbox reading and Calendar are optional permissions you can add separately. JobAssist always asks before it sends an application.
       </SettingsSectionIntro>
 
       <Card className="flex flex-col gap-4">
@@ -133,6 +132,7 @@ export function GoogleSection({
               <Permission granted={connection.canRead} group="read" label="Read your mail, to find replies to your applications" />
               <Permission granted={connection.canUseCalendar} group="calendar" label="See when you're free and add interviews to your calendar" />
             </ul>
+            {(connection.canRead || connection.canUseCalendar) && <p className="text-sm text-muted">This account already has additional permissions. For send-only access, disconnect here to revoke JobAssist&apos;s grant, then reconnect using the send-only button. Reconnecting alone does not remove existing Google permissions.</p>}
           </>
         ) : (
           <div className="flex flex-col items-start gap-3">
@@ -140,7 +140,8 @@ export function GoogleSection({
               You&apos;ll sign in on Google&apos;s own page and choose what JobAssist may do. Tokens are stored encrypted on your server and
               never leave it, except to talk to Google.
             </p>
-            <a href="/api/google/connect" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
+            <p className="text-sm text-muted">Requests basic sign-in and permission to send email only. No inbox reading, Calendar, Drive or Contacts access is requested for a new connection.</p>
+            <a href="/api/google/connect?scopes=send" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
               Connect Google account
             </a>
           </div>
@@ -327,18 +328,15 @@ function SetupSteps({ redirectUri, client }: { redirectUri: string; client: Goog
   return (
     <>
       <SettingsSectionIntro title="Google">
-        Connect Gmail and Google Calendar to send applications, read replies and offer interview times. First, give this server a
-        Google OAuth client.
+        Set up a Google OAuth client for this JobAssist installation, then connect Gmail with send-only access. You do not need the OpenAI Gmail plugin for this connection.
       </SettingsSectionIntro>
       <Card className="flex flex-col gap-4 text-sm">
         <ol className="flex list-decimal flex-col gap-2.5 pl-5">
           <li>
-            In <span className="font-medium">Google Cloud Console</span>, create a project and enable the{" "}
-            <span className="font-medium">Gmail API</span> and the <span className="font-medium">Google Calendar API</span>.
+            In <a href="https://console.cloud.google.com/apis/dashboard" target="_blank" rel="noopener noreferrer" className="underline">Google Cloud Console</a>, choose or create a project and enable the <span className="font-medium">Gmail API</span>. Calendar is optional and not needed for sending email.
           </li>
           <li>
-            Set up the <span className="font-medium">OAuth consent screen</span> as External, add yourself as a test user, then{" "}
-            <span className="font-medium">publish</span> it (In production). Unpublished, Google stops the access after 7 days.
+            Set up Google&apos;s OAuth consent screen and add yourself as a test user if using External testing. Request only basic sign-in (openid and email) plus <code>https://www.googleapis.com/auth/gmail.send</code>. Do not add inbox, Drive, Contacts or Calendar permissions. External testing grants for Gmail can expire after seven days; review Google&apos;s production and verification requirements before relying on recurring delivery.
           </li>
           <li>
             Create an <span className="font-medium">OAuth client ID</span> of type Web application, with this authorised redirect URI:
@@ -351,7 +349,7 @@ function SetupSteps({ redirectUri, client }: { redirectUri: string; client: Goog
               </Button>
             </span>
           </li>
-          <li>Paste the client&apos;s ID and secret below.</li>
+          <li>Paste the client&apos;s ID and secret into the fields below, not into chat. Then choose <span className="font-medium">Connect Google account</span> to approve send-only access. Connecting alone does not verify weekly email delivery.</li>
         </ol>
       </Card>
       <ClientCard initial={client} connected={false} />

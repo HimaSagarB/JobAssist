@@ -153,6 +153,10 @@ export async function connectFakeGoogle(page: Page): Promise<void> {
   await page.getByLabel("Client secret").press("Enter");
   await page.getByRole("link", { name: "Connect Google account" }).click();
   await page.getByRole("status").filter({ hasText: "Connected as" }).waitFor();
+  // These fixtures explicitly exercise inbox/calendar workflows. Production
+  // connections remain send-only unless the user opts into those features.
+  await page.goto("/api/google/connect?scopes=send,read,calendar");
+  await page.getByRole("status").filter({ hasText: "Connected as" }).waitFor();
 }
 
 /** Disconnects Google and forgets its mail and client, so other specs see it not set up. */

@@ -19,7 +19,9 @@ export const GET = route(async (request) => {
     settings.searchParams.set("google", "not-configured");
     return NextResponse.redirect(settings);
   }
-  const asked = (request.nextUrl.searchParams.get("scopes") ?? GROUPS.join(","))
+  // New connections ask only to send. Other features require an explicit
+  // permission link; reconnecting cannot silently revoke prior Google grants.
+  const asked = (request.nextUrl.searchParams.get("scopes") ?? "send")
     .split(",")
     .filter((group): group is ScopeGroup => (GROUPS as readonly string[]).includes(group));
   const account = await loadGoogleAccount();

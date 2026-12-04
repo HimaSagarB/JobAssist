@@ -44,7 +44,8 @@ describe("GoogleSection (E15-1)", () => {
 
   it("offers to connect", () => {
     render(<GoogleSection client={client} connection={{ status: "disconnected" }} initial={settings} browserTimeZone={null} redirectUri={redirect} />);
-    expect(screen.getByRole("link", { name: "Connect Google account" })).toHaveAttribute("href", "/api/google/connect");
+    expect(screen.getByRole("link", { name: "Connect Google account" })).toHaveAttribute("href", "/api/google/connect?scopes=send");
+    expect(screen.getByText(/No inbox reading, Calendar, Drive or Contacts access/)).toBeInTheDocument();
   });
 
   it("saves each choice, links to missing permissions, and disconnects after asking", async () => {
