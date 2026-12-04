@@ -1,4 +1,5 @@
 import { EMPTY_SEARCH_PLAN, searchPlanSchema } from "@/lib/search-plan";
+import { discoverySettingsSchema, EMPTY_DISCOVERY } from "@/lib/job-search/discovery-types";
 import { z } from "zod";
 
 import { AiProvider, Creativity, DateFormat, PaperSize, Tone } from "@/generated/prisma/enums";
@@ -101,6 +102,7 @@ export type AgentRun = z.infer<typeof agentRunSchema>;
 export const AGENT_RUNS_KEPT = 10;
 
 export const settingsSchema = z.object({
+  discovery: json(discoverySettingsSchema).catch(EMPTY_DISCOVERY),
   searchPlan: json(searchPlanSchema).catch(EMPTY_SEARCH_PLAN),
   // AI provider (SET-1). Null means "not set in the app": fall back to the
   // JOBASSIST_AI_* environment variables, then to the built-in defaults.

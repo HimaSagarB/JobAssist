@@ -1,4 +1,5 @@
 import "server-only";
+import { careers } from "./careers";
 
 import { logServerError } from "@/lib/log";
 
@@ -21,6 +22,7 @@ export type { JSearchHost, RequestContext, SourceCredentials } from "./adapter";
 export { JobSearchError } from "./errors";
 
 const ADAPTERS: { [S in JobSource]: JobSourceAdapter<S> } = {
+  CAREERS: careers,
   JSEARCH: jsearch,
   ADZUNA: adzuna,
   ARBEITSAGENTUR: arbeitsagentur,
@@ -51,7 +53,7 @@ export async function searchPostings<S extends JobSource>(
 ): Promise<SearchPage> {
   if (!sourceCovers(source, query.country)) throw jobSearchError("country", source, { country: query.country });
   const adapter = adapterFor(source);
-  const key = `search:${source}:${JSON.stringify(query)}:${next ?? ""}`;
+  const key = `search:${source}:${JSON.stringify(query)}:${next ?? ""}:${source === "CAREERS" ? JSON.stringify(credentials) : ""}`;
   const hit = cached<SearchPage>(key);
   if (hit) return hit;
   const page = await logged(() => adapter.search(query, credentials, next, context));

@@ -1,4 +1,5 @@
 import "server-only";
+import type { CompanyBoard } from "./discovery-types";
 
 import type { FoundPosting, JobSource, JSearchHost, SearchPage, SearchQuery } from "./search";
 
@@ -10,6 +11,7 @@ export type { JSearchHost };
 
 /** What each source needs to be asked. */
 export type SourceCredentials = {
+  CAREERS: { boards: CompanyBoard[] };
   JSEARCH: { key: string; host: JSearchHost };
   ADZUNA: { appId: string; key: string };
   ARBEITSAGENTUR: Record<string, never>;

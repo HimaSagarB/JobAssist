@@ -1,4 +1,5 @@
 import "server-only";
+import { discoverJobs } from "@/lib/job-search/discovery";
 
 import { z } from "zod";
 
@@ -56,6 +57,10 @@ export async function agentSetupProblem(query: SearchQuery): Promise<string | nu
   if (!query.country) return "Choose a country for the search in Settings → Job agent first.";
   if (!(await isAiConfigured())) return "Choose an AI provider in Settings → AI provider first.";
   const config = await loadJobSearchConfig();
+  const settings = await loadSettings();
+  if (settings.discovery.enabled) {
+    return settings.discovery.sources.length || settings.discovery.boards.length ? null : "Add sources or company boards in Combined feed first.";
+  }
   if (!config.source) return "Choose a job source in Settings → Job search first.";
   // It searches on its own, which the BA's terms forbid most clearly (#223).
   if (config.source === "ARBEITSAGENTUR") return "The job agent doesn't search the Bundesagentur für Arbeit. Choose JSearch, Adzuna or FreeHire in Settings → Job search for it.";
@@ -120,8 +125,12 @@ export async function runAgentScan({ manual }: { manual: boolean }, context: Job
   const source = config.source!;
   let postings: FoundPosting[];
   try {
-    const request = { ...requestContext(source), signal: context.signal };
-    if (source === "FREEHIRE") {
+    const request = { ...(source ? requestContext(source) : {}), signal: context.signal };
+    if (settings.discovery.enabled) {
+      const result = await discoverJobs(settings.agentQuery, settings.discovery, config, context.signal);
+      postings = result.postings;
+      searchWarning = result.coverage.map(c => `${c.name}: ${c.status}, ${c.count} postings${c.message ? ` — ${c.message}` : ""}`).join(". ");
+    } else if (source === "FREEHIRE") {
       const collected = await collectSearchPages(
         next => searchPostings(source, credentialsFor(config, source), settings.agentQuery, next, request),
         context.signal,

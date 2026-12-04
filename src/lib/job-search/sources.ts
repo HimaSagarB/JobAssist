@@ -48,6 +48,13 @@ export type SourceInfo = {
 };
 
 export const SOURCE_INFO: Record<JobSource, SourceInfo> = {
+  CAREERS: {
+    name: "Company careers",
+    description: "Published jobs from company boards saved in Combined feed.",
+    tag: "Greenhouse, Lever and Ashby · no key · text location filter",
+    keyUrl: null, quotaPeriod: null, attribution: "Company careers", attributionLink: null,
+    countries: null, radius: false,
+  },
   JSEARCH: {
     name: "JSearch",
     description: "Postings from LinkedIn, Indeed, Glassdoor and company sites, through Google for Jobs.",

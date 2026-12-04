@@ -1,6 +1,7 @@
 "use client";
 
 import { RadioGroup } from "radix-ui";
+import Link from "next/link";
 import { useId, useState } from "react";
 
 import { ArbeitsagenturNote } from "@/components/arbeitsagentur-note";
@@ -133,6 +134,7 @@ export function JobSearchSection({ initial }: { initial: JobSearchSettingsView }
           </p>
 
           <Card className="flex flex-col gap-5">
+            {source === "CAREERS" && <p className="text-sm text-muted">Add and manage company boards in <Link className="underline" href="/discover">Combined feed</Link>. Direct boards match country and city as text; no distance filter. Unknown posting dates are excluded by date filters.</p>}
             {source === "JSEARCH" && (
               <>
                 <HostChoice host={view.jsearch.host} onChange={(host) => void chooseHost(host)} />

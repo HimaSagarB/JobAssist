@@ -34,6 +34,12 @@ beforeEach(() => resetDatabase(prisma()));
 afterAll(() => prisma().$disconnect());
 
 describe("postings", () => {
+  it("persists direct company postings and their dismissed state", async () => {
+    const direct = { ...found, source: "CAREERS" as const, externalId: "greenhouse:example:123", via: "greenhouse · direct" };
+    expect(foundFromPosting(await savePosting(direct))).toEqual(direct);
+    await dismissPosting(direct);
+    expect((await postingStates([direct])).get("CAREERS:greenhouse:example:123")).toMatchObject({ dismissed: true, saved: false });
+  });
   it("lists the same sources as the schema's enum", () => {
     expect([...JOB_SOURCES].sort()).toEqual(Object.values(PostingSource).sort());
   });

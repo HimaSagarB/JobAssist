@@ -23,6 +23,7 @@ export async function requestJson(
       headers: { accept: "application/json", ...headers },
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       cache: "no-store",
+      ...(source === "CAREERS" ? { redirect: "error" as const } : {}),
     });
   } catch (error) {
     const reason = timeout.aborted ? "timed out" : ((error as { cause?: { code?: string } }).cause?.code ?? "request failed");

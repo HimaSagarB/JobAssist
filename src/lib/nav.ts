@@ -29,6 +29,7 @@ export const NAV: { label?: string; items: NavItem[] }[] = [
     items: [
       { href: "/search-plan", label: "Search plan", icon: Search },
       { href: "/jobs", label: "Find jobs", icon: Search },
+      { href: "/discover", label: "Combined feed", icon: Search },
       { href: "/startups", label: "Startups", icon: Rocket },
       { href: "/agent", label: "Agent", icon: Bot },
       {

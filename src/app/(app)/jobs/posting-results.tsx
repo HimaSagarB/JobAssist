@@ -34,7 +34,7 @@ export type PostingResultsProps = {
       onSearchAgain: () => void;
       searching: boolean;
     }
-  | { mode: "saved" | "dismissed"; postings: ShownPosting[] }
+  | { mode: "saved" | "dismissed" | "feed"; postings: ShownPosting[] }
 );
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -51,7 +51,7 @@ export function PostingResults(props: PostingResultsProps) {
   const [next, setNext] = useState(mode === "search" ? props.search.next : null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [showDismissed, setShowDismissed] = useState(false);
-  const inView = ({ state }: ShownPosting) => (mode === "saved" ? state.saved : mode === "dismissed" ? state.dismissed : showDismissed || !state.dismissed);
+  const inView = ({ state }: ShownPosting) => (mode === "saved" ? state.saved : mode === "dismissed" ? state.dismissed : mode === "feed" ? !state.dismissed && !state.applicationId : showDismissed || !state.dismissed);
   const visible = postings.filter(inView);
   const hidden = mode === "search" ? postings.filter((posting) => posting.state.dismissed).length : 0;
   const [selectedKey, setSelectedKey] = useState(visible[0] ? postingKey(visible[0]) : null);
@@ -159,7 +159,7 @@ export function PostingResults(props: PostingResultsProps) {
   const searched = props.mode === "search" ? props.search.query : null;
   const radius = props.mode === "search" && SOURCE_INFO[props.search.source].radius;
   const empty =
-    mode === "saved"
+    mode === "feed" ? "No available jobs in this feed. Refresh your sources or broaden your search. Applied and dismissed jobs are hidden." : mode === "saved"
       ? "Nothing saved yet. Save a posting from your search results to keep it here."
       : mode === "dismissed"
         ? "Nothing dismissed. Postings you dismiss stay out of your searches and wait here."
@@ -179,7 +179,7 @@ export function PostingResults(props: PostingResultsProps) {
           <span>
             {props.mode === "search"
               ? `${plural(postings.length, "posting", "postings")} from ${SOURCE_INFO[props.search.source].name}${next ? ", more to come" : ""} · searched ${props.search.ranAt}`
-              : mode === "saved"
+              : mode === "feed" ? plural(visible.length, "available posting", "available postings") : mode === "saved"
                 ? plural(visible.length, "saved posting", "saved postings")
                 : `${plural(visible.length, "dismissed posting", "dismissed postings")}, kept out of your searches`}
           </span>

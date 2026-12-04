@@ -25,6 +25,16 @@ This screenshot shows our actual local build, before adding personal credentials
 
 ## Application workflow
 
+### Combined job feed
+
+Open **Combined feed** in the sidebar to combine FreeHire, JSearch and Adzuna results with public company boards on Greenhouse, Lever and Ashby. Select providers explicitly; JSearch and Adzuna need saved credentials and consume their normal quota. Add company labels, hiring platforms and board identifiers from their careers URLs. No companies are preselected. Custom careers websites, LinkedIn account scraping and Lever EU boards are not implemented.
+
+Save and refresh fetches the selected sources, shows per-source timestamps and failures, deduplicates matching links or company/title/location across sources, and prefers direct employer postings. The latest successful snapshot remains available after reopening. Applied and dismissed postings are hidden; existing save, scoring and application controls are available. Partial results are labelled: FreeHire is limited to five pages per combined refresh and paid sources to one. Lever follows up to 2,000 postings per company; larger boards report a coverage error.
+
+Direct boards use conservative keyword and location text matching, not geographic search or eligibility inference. Abbreviated locations may be missed. Greenhouse update timestamps and Lever creation timestamps are not labelled as publication dates; undated jobs appear only with **Any time**. Remote work does not imply worldwide eligibility. Refresh is explicit, not continuous. Enable **Use these sources and companies for the daily job agent** to use this feed with the agent's saved query, schedule, scoring/draft budgets and approval controls. Existing single-source search remains available.
+
+After updating an existing installation, run `npm run local:prepare` to apply the additive careers-source database migration, rebuild, then restart the app.
+
 1. **Build your profile:** import a resume and review skills, experience, education and projects.
 2. **Set preferences:** configure Search plan and a supported job source, or paste a job description directly.
 3. **Choose AI:** save an API connection, activate it, and test it in Settings.

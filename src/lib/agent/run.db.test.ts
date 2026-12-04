@@ -11,6 +11,8 @@ import { MockProvider } from "../ai/providers/mock";
 
 import { agentDedupeKey } from "./candidates";
 import { runAgentScan } from "./run";
+import { discoverJobs } from "@/lib/job-search/discovery";
+vi.mock("@/lib/job-search/discovery", () => ({ discoverJobs: vi.fn() }));
 
 const db = vi.hoisted(() => ({ client: undefined as ReturnType<typeof createTestClient> | undefined }));
 vi.mock("@/lib/prisma", async () => {
@@ -107,6 +109,17 @@ beforeEach(async () => {
   await saveSettings({ agentEnabled: true, agentQuery: query });
 });
 afterAll(() => prisma().$disconnect());
+
+it("uses combined discovery with the existing scoring pipeline even when single-source search is off", async () => {
+  fake.source = null;
+  await saveSettings({ discovery: { enabled: true, sources: ["FREEHIRE"], boards: [] } });
+  vi.mocked(discoverJobs).mockResolvedValue({ postings: [{ ...page[0], source: "CAREERS" }], coverage: [{ name: "Example", status: "ok", count: 1, message: "", checkedAt: now.toISOString() }] });
+  const result = await runAgentScan({ manual: true }, context(), now);
+  expect(result.scored).toBe(1);
+  expect(result.message).toContain("Example: ok");
+  expect(fake.searches).toBe(0);
+  expect(await prisma().agentCandidate.findFirst()).toMatchObject({ source: "CAREERS" });
+});
 
 describe("runAgentScan (E16-3)", () => {
   it("searches once, scores the new postings and keeps them, below the minimum too", async () => {

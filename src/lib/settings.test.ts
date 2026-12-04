@@ -28,6 +28,7 @@ describe("document dates", () => {
 describe("stored settings", () => {
   it("reads an empty table as the prototype's defaults", () => {
     expect(settingsFromRows([])).toEqual({
+      discovery: { enabled: false, sources: ["FREEHIRE"], boards: [] },
       searchPlan: { roles: "", locations: "", workMode: "any", excludedCompanies: "" },
       provider: null,
       baseUrl: null,

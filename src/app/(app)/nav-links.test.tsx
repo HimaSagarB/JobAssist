@@ -31,6 +31,7 @@ describe("NavLinks", () => {
       "Base resume",
       "Search plan",
       "Find jobs",
+      "Combined feed",
       "Startups",
       "Agent",
       "Applications",

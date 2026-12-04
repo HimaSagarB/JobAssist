@@ -1,4 +1,5 @@
 import "server-only";
+import type { CompanyBoard } from "./discovery-types";
 
 import { env, type Env } from "@/lib/env";
 import { decryptSecret, JOB_SOURCE_KEY, SecretUnreadable } from "@/lib/secrets";
@@ -15,6 +16,7 @@ import { ARBEITSAGENTUR_NOTE, FREEHIRE_URL, SOURCE_INFO, type JobKeyState, type 
 // key, so a key only ever goes to the source it's for.
 
 export type JobSearchConfig = {
+  boards?: CompanyBoard[];
   /** The source in effect; null while job search is off. */
   source: JobSource | null;
   /** Whether the choice is saved in Settings, rather than coming from JOBASSIST_JOBS_SOURCE. */
@@ -87,7 +89,8 @@ export function resolveJobSearchConfig(saved: SavedJobSettings, source: JobEnv, 
 
 /** The job search configuration in effect right now. */
 export async function loadJobSearchConfig(): Promise<JobSearchConfig> {
-  return resolveJobSearchConfig(await loadSettings(), env);
+  const settings = await loadSettings();
+  return { ...resolveJobSearchConfig(settings, env), boards: settings.discovery.boards };
 }
 
 /**
@@ -137,6 +140,8 @@ export function credentialsFor<S extends JobSource>(config: JobSearchConfig, sou
       ? new JobSearchError("no-key", `Your saved ${SOURCE_INFO[source].name} key can't be read. Enter it again in Settings → Job search.`)
       : jobSearchError("no-key", source);
   switch (source) {
+    case "CAREERS":
+      return { boards: config.boards ?? [] } as SourceCredentials[S];
     case "JSEARCH": {
       const { key, host, keyState } = config.jsearch;
       if (!key) throw missing(keyState);
