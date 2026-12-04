@@ -12,6 +12,16 @@ const p: FoundPosting = { source: "FREEHIRE", externalId: "1", title: "Engineer"
 const config = resolveJobSearchConfig({ jobSource: null, jsearchHost: "openwebninja", jsearchKeyEnc: null, adzunaKeyEnc: null, adzunaAppId: null, arbeitsagenturAcceptedAt: null }, {});
 afterEach(() => vi.clearAllMocks());
 describe("combined discovery", () => {
+  it("passes adaptive retrieval keywords to providers without rewriting the saved query", async () => {
+    vi.mocked(searchPostings).mockResolvedValue({ postings: [], next: null });
+    const query = { ...EMPTY_QUERY, keywords: "software" };
+    const settings = { enabled: true, sources: ["FREEHIRE" as const], boards: [] };
+    await discoverJobs(query, settings, config, undefined, { months: 0, skills: [], review: [] });
+    expect(vi.mocked(searchPostings).mock.calls[0][2].keywords).toBe("software entry level");
+    await discoverJobs(query, settings, config, undefined, { months: 18, skills: [], review: [] });
+    expect(vi.mocked(searchPostings).mock.calls[1][2].keywords).toBe("software");
+    expect(query.keywords).toBe("software");
+  });
   it("prefers the employer link for duplicates with different provider links", () => {
     expect(dedupeDiscovery([p, { ...p, source: "CAREERS", url: "https://careers.example/1" }])).toMatchObject([{ source: "CAREERS" }]);
   });

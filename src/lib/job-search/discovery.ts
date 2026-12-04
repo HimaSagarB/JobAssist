@@ -9,6 +9,7 @@ import { JobSearchError } from "./errors";
 import { foundPostingSchema, linkKey, postingKey, type FoundPosting, type SearchQuery } from "./search";
 import { SOURCE_INFO } from "./sources";
 import { collectSearchPages } from "@/lib/agent/search-pages";
+import { careerSearchQuery, type CareerProfile } from "./career-match";
 
 export type Coverage = { name: string; status: "ok" | "partial" | "failed"; count: number; message: string; checkedAt: string };
 export const discoverySnapshotSchema = z.object({
@@ -34,7 +35,7 @@ export function dedupeDiscovery(postings: FoundPosting[]): FoundPosting[] {
   });
 }
 
-export async function discoverJobs(query: SearchQuery, settings: DiscoverySettings, config: JobSearchConfig, signal = new AbortController().signal): Promise<DiscoveryResult> {
+export async function discoverJobs(query: SearchQuery, settings: DiscoverySettings, config: JobSearchConfig, signal = new AbortController().signal, career?: CareerProfile): Promise<DiscoveryResult> {
   const postings: FoundPosting[] = [], coverage: Coverage[] = [];
   const collect = async (name: string, work: () => Promise<{ postings: FoundPosting[]; message: string }>) => {
     signal.throwIfAborted();
@@ -51,7 +52,8 @@ export async function discoverJobs(query: SearchQuery, settings: DiscoverySettin
   for (const board of settings.boards) await collect(`${board.company} (${board.platform})`, async () => ({ postings: await fetchBoard(board, query, signal), message: "" }));
   for (const source of new Set(settings.sources)) await collect(SOURCE_INFO[source].name, async () => {
     const credentials = credentialsFor(config, source);
-    const result = await collectSearchPages(next => searchPostings(source, credentials, query, next, { ...requestContext(source), signal }), signal, async () => {}, source === "FREEHIRE" ? 5 : 1);
+    const sourceQuery = career && settings.careerMatching !== false ? careerSearchQuery(query, career) : query;
+    const result = await collectSearchPages(next => searchPostings(source, credentials, sourceQuery, next, { ...requestContext(source), signal }), signal, async () => {}, source === "FREEHIRE" ? 5 : 1);
     return { postings: result.postings, message: result.warning };
   });
   return { postings: dedupeDiscovery(postings), coverage };

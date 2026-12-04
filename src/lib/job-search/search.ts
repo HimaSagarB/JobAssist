@@ -86,6 +86,8 @@ export const foundPostingSchema = z.object({
   description: z.string().max(100_000),
   /** False while the description is only the start of the posting. */
   complete: z.boolean(),
+  /** Optional source metadata, retained in discovery snapshots. */
+  employmentType: z.string().max(100).optional(),
 });
 export type FoundPosting = z.output<typeof foundPostingSchema>;
 

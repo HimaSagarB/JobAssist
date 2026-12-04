@@ -40,6 +40,7 @@ const maybeFlag = z.boolean().nullish().catch(null);
 
 const jobSchema = z.object({
   job_id: z.string().min(1),
+  job_employment_type: maybeText,
   job_title: maybeText,
   employer_name: maybeText,
   job_publisher: maybeText,
@@ -111,6 +112,7 @@ export function postingFromJob(job: Job): FoundPosting {
   const description = (job.job_description ?? "").trim().slice(0, 100_000);
   return {
     source: "JSEARCH",
+    ...(job.job_employment_type ? { employmentType: job.job_employment_type.slice(0, 100) } : {}),
     externalId: job.job_id.slice(0, 500),
     title: (job.job_title ?? "").trim().slice(0, 500),
     company: (job.employer_name ?? "").trim().slice(0, 300),

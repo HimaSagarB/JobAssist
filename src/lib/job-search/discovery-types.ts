@@ -7,6 +7,7 @@ export const companyBoardSchema = z.object({
 });
 export const discoverySettingsSchema = z.object({
   enabled: z.boolean(),
+  careerMatching: z.boolean().optional(),
   sources: z.array(z.enum(["FREEHIRE", "JSEARCH", "ADZUNA"])).max(3),
   boards: z.array(companyBoardSchema).max(20),
 });

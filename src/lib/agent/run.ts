@@ -1,5 +1,6 @@
 import "server-only";
 import { discoverJobs } from "@/lib/job-search/discovery";
+import { careerProfile, matchCareer } from "@/lib/job-search/career-match";
 
 import { z } from "zod";
 
@@ -123,11 +124,13 @@ export async function runAgentScan({ manual }: { manual: boolean }, context: Job
   await context.step("Searching for new postings");
   const config = await loadJobSearchConfig();
   const source = config.source!;
+  const liveProfile = settings.discovery.enabled && settings.discovery.careerMatching !== false ? await loadProfile() : null;
+  const career = liveProfile ? careerProfile(liveProfile, now) : null;
   let postings: FoundPosting[];
   try {
     const request = { ...(source ? requestContext(source) : {}), signal: context.signal };
     if (settings.discovery.enabled) {
-      const result = await discoverJobs(settings.agentQuery, settings.discovery, config, context.signal);
+      const result = await discoverJobs(settings.agentQuery, settings.discovery, config, context.signal, career ?? undefined);
       postings = result.postings;
       searchWarning = result.coverage.map(c => `${c.name}: ${c.status}, ${c.count} postings${c.message ? ` — ${c.message}` : ""}`).join(". ");
     } else if (source === "FREEHIRE") {
@@ -148,14 +151,14 @@ export async function runAgentScan({ manual }: { manual: boolean }, context: Job
   }
 
   const unseen = await newPostings(postings);
-  const fresh = unseen.filter((posting) => planDecision(settings.searchPlan, posting).eligible);
+  const fresh = unseen.filter((posting) => planDecision(settings.searchPlan, posting).eligible && (!career || matchCareer(posting, career).eligible));
   const filtered = unseen.length - fresh.length;
   const counts = { found: postings.length, fresh: fresh.length, skipped: postings.length - fresh.length, drafted: 0 };
   if (fresh.length === 0) return finish({ ...counts, scored: 0, message: postings.length === 0 ? "The search found no postings this time." : filtered > 0 ? `${filtered} new postings were filtered out by your search plan.` : "No new postings this time." });
 
   const toScore = fresh.toSorted(newestFirst).slice(0, settings.agentMaxScores);
   await context.step(`Scoring ${toScore.length} ${toScore.length === 1 ? "posting" : "postings"}`);
-  const [provider, options, profile] = await Promise.all([getAiProvider(), loadTaskOptions(), loadProfile()]);
+  const [provider, options, profile] = await Promise.all([getAiProvider(), loadTaskOptions(), liveProfile ?? loadProfile()]);
   let scored = 0;
   let queued = 0;
   const kept: string[] = [];

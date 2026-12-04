@@ -28,6 +28,8 @@ const maybeText = z.string().nullish().catch(null);
 const maybeNumber = z.coerce.number().nullish().catch(null);
 
 const resultSchema = z.object({
+  contract_time: maybeText,
+  contract_type: maybeText,
   id: z.union([z.string(), z.number()]).transform(String),
   title: maybeText,
   description: maybeText,
@@ -56,6 +58,7 @@ export function postingFromResult(result: Result, country: string): FoundPosting
   const created = result.created ? Date.parse(result.created) : NaN;
   return {
     source: "ADZUNA",
+    ...((result.contract_time || result.contract_type) ? { employmentType: [result.contract_time?.replaceAll("_", "-"), result.contract_type].filter(Boolean).join(" ").slice(0, 100) } : {}),
     externalId: result.id.slice(0, 500),
     title: plainText(result.title).slice(0, 500),
     company: plainText(result.company?.display_name).slice(0, 300),

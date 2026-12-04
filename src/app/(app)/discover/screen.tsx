@@ -17,7 +17,7 @@ import { SearchFields, RemoteOnlyField } from "../jobs/search-fields";
 import { PostingResults } from "../jobs/posting-results";
 import { saveDiscovery, refreshDiscovery } from "./actions";
 
-export function DiscoveryScreen(props: { settings: DiscoverySettings; query: SearchQuery; countries: readonly Country[]; postings: ShownPosting[]; coverage: Coverage[]; at: string | null; today: string }) {
+export function DiscoveryScreen(props: { settings: DiscoverySettings; query: SearchQuery; countries: readonly Country[]; postings: ShownPosting[]; coverage: Coverage[]; at: string | null; today: string; career: { months: number; skills: number; excluded: number; review: string[] } }) {
   const [settings, setSettings] = useState(props.settings);
   const [query, setQuery] = useState(props.query);
   const [company, setCompany] = useState("");
@@ -48,8 +48,9 @@ export function DiscoveryScreen(props: { settings: DiscoverySettings; query: Sea
   });
   return <div className="flex min-w-0 flex-col gap-6">
     <PageHeader title="Combined job feed" description="Company careers and broader job sources, together." />
-    <p className="mx-4 sm:mx-10 text-sm text-muted">Choose your sources and companies, then refresh. Your <Link className="underline" href="/search-plan">search plan</Link> filters apply. Provider results may be cached for up to 30 minutes. <Link className="underline" href="/jobs">Single-source search and saved jobs</Link> · <Link className="underline" href="/settings?section=jobs">Configure API keys</Link></p>
+    <p className="mx-4 sm:mx-10 text-sm text-muted">Choose your sources and companies, then refresh. Your <Link className="underline" href="/search-plan">search plan</Link> filters apply. With career matching on, broader sources prioritize entry-level terms until you have 12 professional months; your saved keywords stay unchanged. Provider results may be cached for up to 30 minutes. <Link className="underline" href="/jobs">Single-source search and saved jobs</Link> · <Link className="underline" href="/settings?section=jobs">Configure API keys</Link></p>
     <section aria-label="Feed preferences" className="mx-4 sm:mx-10 min-w-0 rounded-card border border-line-card bg-card p-5 flex flex-col gap-5">
+      <Checkbox label="Match full-time jobs to my current career profile" checked={settings.careerMatching !== false} onChange={e => setSettings({ ...settings, careerMatching: e.target.checked })} hint="Excludes internships, contracts, unconfirmed full-time or experience requirements, and roles above your dated professional experience. Explicit junior/graduate roles can remain for review. Recalculates locally whenever you open this feed. Save preferences to apply." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><SearchFields value={query} onChange={patch => setQuery({ ...query, ...patch })} source="CAREERS" countries={props.countries} /></div>
       <RemoteOnlyField value={query} onChange={patch => setQuery({ ...query, ...patch })} source="CAREERS" />
       <fieldset className="flex flex-col gap-3"><legend className="mb-3 font-medium">Broader sources</legend>
@@ -68,6 +69,7 @@ export function DiscoveryScreen(props: { settings: DiscoverySettings; query: Sea
     <section aria-label="Source coverage" className="mx-4 sm:mx-10 flex flex-col gap-2"><h2 className="font-medium">Source coverage</h2><p className="text-sm text-muted">{props.at ? `Saved feed checked ${new Date(props.at).toLocaleString()}.` : "No saved feed yet. Save and refresh to fetch jobs."} Each refresh replaces the last snapshot when at least one source answers. Failed refreshes keep the previous feed.</p>
       {coverage.map((c, i) => <p key={i} className="text-sm">{c.name}: {c.status} · {c.count} jobs · {new Date(c.checkedAt).toLocaleString()} {c.message}</p>)}
     </section>
-    <PostingResults key={props.at} mode="feed" postings={props.postings} today={props.today} />
+    {props.settings.careerMatching !== false && <section aria-label="Career matching" className="mx-4 sm:mx-10 rounded-card border border-line-card p-4 text-sm"><h2 className="font-medium">Matched to your current knowledge base</h2><p>{props.career.months} months of dated professional experience · {props.career.skills} skills with saved evidence · {props.career.excluded} jobs excluded by career filters.</p><p>Local match scores show explicit skill overlap, not an AI judgement or a guarantee of eligibility. Missing requirements need review. Internships, education and student leadership do not count as professional tenure. Add month/year dates to professional roles; overlapping months count once. Skills and projects affect ranking on reopening; refresh to fetch new jobs.</p>{props.career.review.map(note => <p key={note}>{note}</p>)}</section>}
+    <PostingResults key={JSON.stringify([props.at, props.postings.map(p => [p.source, p.externalId, p.state.score])])} mode="feed" postings={props.postings} today={props.today} localMatching={props.settings.careerMatching !== false} />
   </div>;
 }

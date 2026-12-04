@@ -52,6 +52,7 @@ describe("Adzuna search", () => {
     expect(page.postings).toEqual([
       {
         source: "ADZUNA",
+        employmentType: "full-time",
         externalId: "4721394012",
         title: "Senior Product Designer & Researcher",
         company: "Ledgerly GmbH",

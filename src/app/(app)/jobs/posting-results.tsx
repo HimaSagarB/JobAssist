@@ -22,6 +22,8 @@ import { useStartApplication } from "./use-start-application";
 const NARROW = "(max-width: 1023px)";
 
 export type PostingResultsProps = {
+  /** Feed scores are recalculated locally, without an AI request. */
+  localMatching?: boolean;
   today: string;
   /** Score opens a Claude chat, which scores through the connector: it's on, and JobAssist has no AI model of its own (#221). */
   scoreInClaude?: boolean;
@@ -237,6 +239,7 @@ export function PostingResults(props: PostingResultsProps) {
           onRestore={() => void restore(selected, false)}
           scoring={scoring[postingKey(selected)] ?? null}
           onScore={() => void score(selected)}
+          localMatching={props.localMatching}
         >
           {!selected.state.dismissed && (
             <StartButton starting={starting === postingKey(selected)} onClick={() => void start(withoutState(selected), postingKey(selected))} />
@@ -436,6 +439,7 @@ function PostingDetail({
   onRestore,
   scoring,
   onScore,
+  localMatching,
   children,
 }: {
   ref: Ref<HTMLElement>;
@@ -448,6 +452,7 @@ function PostingDetail({
   /** While it's being scored (#208): the step under way. */
   scoring: { step: string | null } | null;
   onScore: () => void;
+  localMatching?: boolean;
   /** More actions, before Save (E14-8). */
   children?: ReactNode;
 }) {
@@ -523,9 +528,9 @@ function PostingDetail({
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         )}
-        <Button variant="secondary" size="sm" aria-disabled={scoring ? true : undefined} onClick={scoring ? undefined : onScore}>
+        {!localMatching && <Button variant="secondary" size="sm" aria-disabled={scoring ? true : undefined} onClick={scoring ? undefined : onScore}>
           {scoring ? "Scoring…" : state.score ? "Score again" : "Score"}
-        </Button>
+        </Button>}
         {!state.dismissed && (
           <Button variant="secondary" size="sm" onClick={onDismiss}>
             Dismiss

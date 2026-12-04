@@ -62,6 +62,7 @@ describe("JSearch search", () => {
     expect(page.postings).toEqual([
       {
         source: "JSEARCH",
+        employmentType: "Full-time",
         externalId: "aG9tZWQtZGVzaWduZXItbGVkZ2VybHk=",
         title: "Senior Product Designer, Payments",
         company: "Ledgerly",

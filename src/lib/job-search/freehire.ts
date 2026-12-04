@@ -38,6 +38,7 @@ const enrichmentSchema = z
 
 const jobSchema = z.object({
   public_slug: z.string().min(1),
+  employment_type: maybeText,
   title: maybeText,
   company: maybeText,
   location: maybeText,
@@ -90,6 +91,7 @@ export function postingFromJob(job: Job): FoundPosting {
   const description = (job.description ?? "").trim().slice(0, 100_000);
   return {
     source: "FREEHIRE",
+    ...(job.employment_type ? { employmentType: job.employment_type.slice(0, 100) } : {}),
     externalId: job.public_slug.slice(0, 500),
     title: (job.title ?? "").trim().slice(0, 500),
     company: (job.company ?? "").trim().slice(0, 300),

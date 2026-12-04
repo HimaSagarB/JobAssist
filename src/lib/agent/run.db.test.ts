@@ -112,13 +112,25 @@ afterAll(() => prisma().$disconnect());
 
 it("uses combined discovery with the existing scoring pipeline even when single-source search is off", async () => {
   fake.source = null;
-  await saveSettings({ discovery: { enabled: true, sources: ["FREEHIRE"], boards: [] } });
+  await saveSettings({ discovery: { enabled: true, careerMatching: false, sources: ["FREEHIRE"], boards: [] } });
   vi.mocked(discoverJobs).mockResolvedValue({ postings: [{ ...page[0], source: "CAREERS" }], coverage: [{ name: "Example", status: "ok", count: 1, message: "", checkedAt: now.toISOString() }] });
   const result = await runAgentScan({ manual: true }, context(), now);
   expect(result.scored).toBe(1);
   expect(result.message).toContain("Example: ok");
   expect(fake.searches).toBe(0);
   expect(await prisma().agentCandidate.findFirst()).toMatchObject({ source: "CAREERS" });
+});
+
+it("excludes internships and excessive experience before spending AI scoring requests", async () => {
+  await saveSettings({ discovery: { enabled: true, sources: ["FREEHIRE"], boards: [] } });
+  vi.mocked(discoverJobs).mockResolvedValue({ postings: [
+    { ...page[0], url: "https://example.com/intern", externalId: "intern", title: "Software Intern", description: "Full-time internship" },
+    { ...page[0], url: "https://example.com/experienced", externalId: "experienced", description: "Full-time. Minimum 30 years of experience" },
+    { ...page[0], url: "https://example.com/entry", externalId: "entry", title: "Product Designer", description: "Full-time. 0-1 years of experience." },
+  ], coverage: [] });
+  const result = await runAgentScan({ manual: true }, context(), now);
+  expect(result.scored).toBe(1);
+  expect((await prisma().agentCandidate.findMany()).map(p => p.externalId)).toEqual(["entry"]);
 });
 
 describe("runAgentScan (E16-3)", () => {
